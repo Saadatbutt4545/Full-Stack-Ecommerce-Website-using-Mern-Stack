@@ -4,27 +4,19 @@ import dotenv from "dotenv";
 import cors from "cors";
 import cookieParser from "cookie-parser";
 import routes from "./routes/index.js";
-
 dotenv.config();
+
+await mongoose
+  .connect(process.env.MONGODB_URI)
+  .then(() => console.log("Connected to DB"))
+  .catch((err) => console.log("Error connecting to DB", err));
 
 const app = express();
 
-// Connect DB
-async function connectDB() {
-  try {
-    await mongoose.connect(process.env.MONGODB_URI);
-    console.log("Connected to DB");
-  } catch (err) {
-    console.error("Error connecting to DB", err);
-    process.exit(1);
-  }
-}
-connectDB();
-
-// Middlewares
 app.use(
   cors({
-    origin: [process.env.FRONTEND_URL],
+    origin: "http://localhost:5173",
+    optionsSuccessStatus: 200,
     credentials: true,
   })
 );
@@ -32,10 +24,11 @@ app.use(cookieParser());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Routes
 app.use("/api", routes);
 
-// Error handler
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => console.log(`Server is running on PORT ${PORT}`));
+
 app.use((err, req, res, next) => {
   const statusCode = err.statusCode || 500;
   const message = err.message || "Internal Server Error";
@@ -46,6 +39,5 @@ app.use((err, req, res, next) => {
   });
 });
 
-// Server listen (Render/Railway use karein)
-const PORT = process.env.PORT || 4000;
-app.listen(PORT, () => console.log(`Server is running on PORT ${PORT}`));
+
+{index.js mai ye code hai to please mujhy ye batao ke ye sahi nahi hai kya}
